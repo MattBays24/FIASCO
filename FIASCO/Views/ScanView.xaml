@@ -1,0 +1,213 @@
+﻿<UserControl x:Class="FIASCO.Views.ScanView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:anim="clr-namespace:FIASCO.Animations">
+
+    <!--
+        The scan setup page. DataContext is ScanViewModel.
+        It reads top to bottom as three steps: folder, modules, start.
+        Starting a scan switches to ResultsView (MainWindow shows one or the other).
+    -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+
+            <TextBlock Text="Scan"
+                       FontSize="30"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource Brush.Text}"/>
+
+            <TextBlock Text="Pick a folder, choose what to look for, and review everything Fiasco finds before anything is removed."
+                       FontSize="14"
+                       Foreground="{DynamicResource Brush.Text.Muted}"
+                       TextWrapping="Wrap"
+                       Margin="0,8,0,24"/>
+
+            <!-- ===== 1. Folder ===== -->
+            <Border Style="{StaticResource SectionCardStyle}"
+                    anim:Animate.FadeIn="True">
+                <StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <Border Style="{StaticResource StepNumberStyle}">
+                            <TextBlock Text="1" Foreground="{DynamicResource Brush.OnAccent}" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="Choose a folder"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.Text}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- The chosen path, shown like a read-only box -->
+                        <Border Background="{DynamicResource Brush.Inner}"
+                                BorderBrush="{DynamicResource Brush.Border}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="14,0"
+                                Height="42"
+                                Margin="0,0,12,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="&#xE8B7;"
+                                           FontFamily="Segoe MDL2 Assets"
+                                           FontSize="16"
+                                           Foreground="{DynamicResource Brush.Text.Muted}"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,10,0"/>
+                                <TextBlock Text="{Binding SelectedFolderText}"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding SelectedFolder}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasFolder}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <Button Grid.Column="1"
+                                Content="Browse..."
+                                Width="130"
+                                Height="42"
+                                Style="{StaticResource ChooseFolderButtonStyle}"
+                                Command="{Binding SelectFolderCommand}"/>
+                    </Grid>
+
+                </StackPanel>
+            </Border>
+
+            <!-- ===== 2. Modules ===== -->
+            <Border Style="{StaticResource SectionCardStyle}"
+                    anim:Animate.FadeIn="True"
+                    anim:Animate.Delay="0:0:0.06">
+                <StackPanel>
+
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource StepNumberStyle}">
+                                <TextBlock Text="2" Foreground="{DynamicResource Brush.OnAccent}" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Choose what to look for"
+                                       FontSize="18"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Brush.Text}"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="Select all"
+                                    Style="{StaticResource LinkButtonStyle}"
+                                    Command="{Binding SelectAllModulesCommand}"/>
+                            <Button Content="Clear"
+                                    Style="{StaticResource LinkButtonStyle}"
+                                    Command="{Binding ClearModulesCommand}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="{Binding SelectedModulesText}"
+                               Foreground="{DynamicResource Brush.Text.Muted}"
+                               FontSize="12"
+                               Margin="38,0,0,16"/>
+
+                    <!-- One card per module. Click a card to add it to the scan or take it out. -->
+                    <ItemsControl ItemsSource="{Binding Modules}"
+                                  IsEnabled="{Binding IsNotBusy}"
+                                  Margin="0,0,-12,-12">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="3"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <ToggleButton Style="{StaticResource ModuleCardStyle}"
+                                              IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                              IsEnabled="{Binding IsAvailable}"
+                                              ToolTip="{Binding Description}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                </StackPanel>
+            </Border>
+
+            <!-- ===== 3. Start ===== -->
+            <Border Style="{StaticResource SectionCardStyle}"
+                    anim:Animate.FadeIn="True"
+                    anim:Animate.Delay="0:0:0.12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Border Style="{StaticResource StepNumberStyle}">
+                                <TextBlock Text="3" Foreground="{DynamicResource Brush.OnAccent}" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Start the scan"
+                                       FontSize="18"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Brush.Text}"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- Says what's missing before the scan can start, or that it's ready -->
+                        <TextBlock FontSize="12" Margin="38,0,0,0" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="{Binding ScanHintText}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource Brush.Warning}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ScanHintText}" Value="">
+                                            <Setter Property="Text" Value="Ready. Results open on their own page, and nothing is removed until you say so."/>
+                                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+
+                    <Button Grid.Column="1"
+                            Width="190"
+                            Height="46"
+                            Margin="16,0,0,0"
+                            Style="{StaticResource ScanButtonStyle}"
+                            Command="{Binding ScanCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE721;"
+                                       FontFamily="Segoe MDL2 Assets"
+                                       FontSize="15"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,10,0"/>
+                            <TextBlock Text="Start scan" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

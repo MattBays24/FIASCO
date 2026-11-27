@@ -1,0 +1,86 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        Theme: Ultra dark (true black, good for OLED screens).
+        Every colour in Fiasco comes from one of these brushes. The three theme files
+        (Colors.Standard, Colors.Light, Colors.UltraDark) use the same names, and
+        ThemeService swaps the whole file in while the app runs. XAML uses them with
+        {DynamicResource Brush.Something}, so everything updates straight away.
+        To add a colour: add it to all three files with the same key.
+    -->
+
+    <!-- Window background -->
+    <SolidColorBrush x:Key="Brush.Window" Color="#000000"/>
+    <!-- Sidebar background -->
+    <SolidColorBrush x:Key="Brush.Sidebar" Color="#07080A"/>
+    <!-- Line between sidebar and page -->
+    <SolidColorBrush x:Key="Brush.Sidebar.Border" Color="#15171C"/>
+    <!-- Cards and sections -->
+    <SolidColorBrush x:Key="Brush.Panel" Color="#0D0E12"/>
+    <!-- Boxes inside cards: inputs, groups, module cards -->
+    <SolidColorBrush x:Key="Brush.Inner" Color="#131419"/>
+    <!-- Icon tiles, chevron buttons, tracks -->
+    <SolidColorBrush x:Key="Brush.Raised" Color="#1C1E25"/>
+    <!-- Background under the mouse -->
+    <SolidColorBrush x:Key="Brush.Hover" Color="#191B21"/>
+    <!-- The selected sidebar item -->
+    <SolidColorBrush x:Key="Brush.Active" Color="#16191F"/>
+    <!-- Background while pressed -->
+    <SolidColorBrush x:Key="Brush.Pressed" Color="#0A0B0E"/>
+    <!-- File rows under the mouse -->
+    <SolidColorBrush x:Key="Brush.RowHover" Color="#15171C"/>
+    <!-- Tooltip background -->
+    <SolidColorBrush x:Key="Brush.Tooltip" Color="#1C1E25"/>
+    <!-- Tooltip text -->
+    <SolidColorBrush x:Key="Brush.Tooltip.Text" Color="#F2F4F8"/>
+    <!-- Faint outlines -->
+    <SolidColorBrush x:Key="Brush.Border.Subtle" Color="#1A1C22"/>
+    <!-- Normal outlines -->
+    <SolidColorBrush x:Key="Brush.Border" Color="#262931"/>
+    <!-- Outlines under the mouse -->
+    <SolidColorBrush x:Key="Brush.Border.Strong" Color="#3A3E49"/>
+    <!-- Main text -->
+    <SolidColorBrush x:Key="Brush.Text" Color="#F2F4F8"/>
+    <!-- Slightly quieter text -->
+    <SolidColorBrush x:Key="Brush.Text.Secondary" Color="#B3B8C6"/>
+    <!-- Descriptions and labels -->
+    <SolidColorBrush x:Key="Brush.Text.Muted" Color="#8A90A0"/>
+    <!-- The quietest text -->
+    <SolidColorBrush x:Key="Brush.Text.Faint" Color="#666C7B"/>
+    <!-- Fiasco green: buttons, ticks, the active bar -->
+    <SolidColorBrush x:Key="Brush.Accent" Color="#25B879"/>
+    <!-- Green under the mouse -->
+    <SolidColorBrush x:Key="Brush.Accent.Hover" Color="#32CE8A"/>
+    <!-- Green while pressed -->
+    <SolidColorBrush x:Key="Brush.Accent.Pressed" Color="#1D965F"/>
+    <!-- Green text and icons -->
+    <SolidColorBrush x:Key="Brush.Accent.Text" Color="#6FD198"/>
+    <!-- Pale green backgrounds -->
+    <SolidColorBrush x:Key="Brush.Accent.Soft" Color="#0E2A20"/>
+    <!-- Pale green outlines -->
+    <SolidColorBrush x:Key="Brush.Accent.SoftBorder" Color="#1F5A42"/>
+    <!-- Text on green or red -->
+    <SolidColorBrush x:Key="Brush.OnAccent" Color="#FFFFFF"/>
+    <!-- Amber text: Coming soon, hints -->
+    <SolidColorBrush x:Key="Brush.Warning" Color="#E5B96B"/>
+    <!-- Pale amber backgrounds -->
+    <SolidColorBrush x:Key="Brush.Warning.Soft" Color="#2A2416"/>
+    <!-- Delete permanently -->
+    <SolidColorBrush x:Key="Brush.Danger" Color="#B94A4A"/>
+    <!-- Red under the mouse -->
+    <SolidColorBrush x:Key="Brush.Danger.Hover" Color="#D45A5A"/>
+    <!-- Red while pressed -->
+    <SolidColorBrush x:Key="Brush.Danger.Pressed" Color="#963838"/>
+    <!-- Red text: High intensity -->
+    <SolidColorBrush x:Key="Brush.Danger.Text" Color="#E57B6B"/>
+    <!-- Faint light over a card on hover -->
+    <SolidColorBrush x:Key="Brush.Glow" Color="#FFFFFF"/>
+
+    <!-- The welcome banner on the home page -->
+    <LinearGradientBrush x:Key="Brush.Hero" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#0E2B21" Offset="0"/>
+        <GradientStop Color="#0D0E12" Offset="0.75"/>
+    </LinearGradientBrush>
+
+</ResourceDictionary>

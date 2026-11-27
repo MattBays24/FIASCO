@@ -1,0 +1,240 @@
+﻿<UserControl x:Class="FIASCO.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:anim="clr-namespace:FIASCO.Animations"
+             xmlns:views="clr-namespace:FIASCO.Views">
+
+    <!--
+        The Settings page. DataContext is the SettingsViewModel.
+        Appearance has two rows of cards: colour schemes, and modes (default, light, ultra dark).
+        Each section is a card; add new preferences as new cards below Appearance.
+    -->
+    <UserControl.Resources>
+        <!--
+            What a theme card shows (DataContext: ThemeChoiceViewModel): a tiny picture of
+            the app in the colours you'd get by clicking it, its name, and a description.
+        -->
+        <DataTemplate x:Key="ThemeCardContent">
+            <StackPanel>
+
+                <!-- A tiny picture of the app in this theme's own colours -->
+                <Border Height="96"
+                        CornerRadius="8"
+                        ClipToBounds="True"
+                        Background="{Binding Preview.Window}"
+                        BorderBrush="{DynamicResource Brush.Border.Subtle}"
+                        BorderThickness="1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="34"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Sidebar -->
+                        <Border Background="{Binding Preview.Sidebar}" CornerRadius="7,0,0,7">
+                            <StackPanel Margin="7,10,7,0">
+                                <Border Height="12" Width="12" CornerRadius="3"
+                                        Background="{Binding Preview.Accent}"
+                                        HorizontalAlignment="Left" Margin="0,0,0,10"/>
+                                <Border Height="4" CornerRadius="2" Background="{Binding Preview.Accent}" Margin="0,0,0,6"/>
+                                <Border Height="4" CornerRadius="2" Background="{Binding Preview.Faint}" Margin="0,0,0,6"/>
+                                <Border Height="4" CornerRadius="2" Background="{Binding Preview.Faint}" Margin="0,0,0,6"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Page with a card on it -->
+                        <StackPanel Grid.Column="1" Margin="10,10,10,0">
+                            <Border Height="6" Width="56" CornerRadius="3"
+                                    Background="{Binding Preview.Text}"
+                                    HorizontalAlignment="Left" Margin="0,0,0,8"/>
+                            <Border Background="{Binding Preview.Panel}" CornerRadius="5" Padding="8">
+                                <StackPanel>
+                                    <Border Height="4" Width="70" CornerRadius="2"
+                                            Background="{Binding Preview.Text}"
+                                            HorizontalAlignment="Left" Opacity="0.85" Margin="0,0,0,5"/>
+                                    <Border Height="4" Width="46" CornerRadius="2"
+                                            Background="{Binding Preview.Faint}"
+                                            HorizontalAlignment="Left" Margin="0,0,0,9"/>
+                                    <Border Height="12" Width="38" CornerRadius="4"
+                                            Background="{Binding Preview.Accent}"
+                                            HorizontalAlignment="Left"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Grid Margin="2,12,2,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Name}"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource Brush.Text}"
+                               VerticalAlignment="Center"/>
+                    <Border Grid.Column="1"
+                            Background="{DynamicResource Brush.Accent.Soft}"
+                            CornerRadius="9"
+                            Padding="8,2"
+                            Visibility="{Binding IsSelected, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="In use"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.Accent.Text}"/>
+                    </Border>
+                </Grid>
+                <TextBlock Text="{Binding Description}"
+                           FontSize="12"
+                           Foreground="{DynamicResource Brush.Text.Muted}"
+                           TextWrapping="Wrap"
+                           Margin="2,4,2,2"/>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,6,0">
+
+            <TextBlock Text="Settings"
+                       FontSize="30"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource Brush.Text}"/>
+            <TextBlock Text="Customise your FIASCO experience."
+                       FontSize="14"
+                       Foreground="{DynamicResource Brush.Text.Muted}"
+                       Margin="0,8,0,24"/>
+
+            <!-- ===== Appearance ===== -->
+            <Border Style="{StaticResource SectionCardStyle}"
+                    anim:Animate.FadeIn="True">
+                <StackPanel>
+                    <Grid Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource IconTileStyle}" Margin="0,0,14,0">
+                            <TextBlock Text="&#xE790;" Style="{StaticResource IconGlyphStyle}"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Appearance"
+                                       FontSize="17"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Brush.Text}"/>
+                            <TextBlock Text="Pick a colour scheme, then how light or dark you want it. Every scheme works in every mode. Changes apply straight away and are remembered."
+                                       FontSize="12"
+                                       Foreground="{DynamicResource Brush.Text.Muted}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="COLOUR SCHEME"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource Brush.Text.Faint}"
+                               Margin="2,0,0,10"/>
+
+                    <ItemsControl ItemsSource="{Binding Schemes}" Margin="0,0,-12,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="5"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource ThemeCardStyle}"
+                                        Command="{Binding DataContext.SelectSchemeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}"
+                                        Content="{Binding}"
+                                        ContentTemplate="{StaticResource ThemeCardContent}"
+                                        Margin="0,0,12,12"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="MODE"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource Brush.Text.Faint}"
+                               Margin="2,22,0,10"/>
+
+                    <ItemsControl ItemsSource="{Binding Modes}" Margin="0,0,-12,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="3"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource ThemeCardStyle}"
+                                        Command="{Binding DataContext.SelectModeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}"
+                                        Content="{Binding}"
+                                        ContentTemplate="{StaticResource ThemeCardContent}"
+                                        Margin="0,0,12,12"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Quick scan ===== -->
+            <Border Style="{StaticResource SectionCardStyle}"
+                    anim:Animate.FadeIn="True"
+                    anim:Animate.Delay="0:0:0.06">
+                <StackPanel>
+                    <Grid Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource IconTileStyle}" Margin="0,0,14,0">
+                            <TextBlock Text="&#xE945;" Style="{StaticResource IconGlyphStyle}"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Quick scan"
+                                       FontSize="17"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Brush.Text}"/>
+                            <TextBlock Text="What the Quick scan button on the home page does. Changes are saved as you go."
+                                       FontSize="12"
+                                       Foreground="{DynamicResource Brush.Text.Muted}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <views:QuickScanEditor DataContext="{Binding QuickScan}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Placeholder for what comes next ===== -->
+            <Border Style="{StaticResource SectionCardStyle}"
+                    anim:Animate.FadeIn="True"
+                    anim:Animate.Delay="0:0:0.12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource IconTileStyle}" Background="{DynamicResource Brush.Raised}" Margin="0,0,14,0">
+                        <TextBlock Text="&#xE713;" Style="{StaticResource IconGlyphStyle}" Foreground="{DynamicResource Brush.Text.Secondary}"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="More preferences are on the way"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.Text}"/>
+                        <TextBlock Text="Scanning, removal and history options will appear here."
+                                   FontSize="12"
+                                   Foreground="{DynamicResource Brush.Text.Muted}"
+                                   Margin="0,3,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

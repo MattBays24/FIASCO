@@ -1,0 +1,104 @@
+﻿<UserControl x:Class="FIASCO.Views.QuickScanEditor"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        The quick scan choices: which modules, and an optional folder to always scan.
+        DataContext is the QuickScanViewModel. Used in two places: the first-time
+        setup panel over the window, and the Quick scan card in Settings.
+    -->
+    <StackPanel>
+        <TextBlock Text="MODULES"
+                   FontSize="10"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource Brush.Text.Faint}"
+                   Margin="2,0,0,10"/>
+
+        <ItemsControl ItemsSource="{Binding Modules}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="2"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <CheckBox IsChecked="{Binding IsSelected}" Margin="0,0,12,10">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Icon}"
+                                       FontFamily="Segoe MDL2 Assets"
+                                       FontSize="14"
+                                       Foreground="{DynamicResource Brush.Accent.Text}"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,8,0"/>
+                            <TextBlock Text="{Binding Name}"
+                                       FontSize="13"
+                                       Foreground="{DynamicResource Brush.Text}"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </CheckBox>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock Text="Pick at least one module."
+                   FontSize="12"
+                   Foreground="{DynamicResource Brush.Danger.Text}"
+                   Margin="2,0,0,4"
+                   Visibility="{Binding HasNoModules, Converter={StaticResource BoolToVisibility}}"/>
+
+        <TextBlock Text="DEFAULT FOLDER (OPTIONAL)"
+                   FontSize="10"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource Brush.Text.Faint}"
+                   Margin="2,14,0,10"/>
+
+        <Border Background="{DynamicResource Brush.Inner}"
+                BorderBrush="{DynamicResource Brush.Border.Subtle}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="12,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Text="&#xE8B7;"
+                           FontFamily="Segoe MDL2 Assets"
+                           FontSize="15"
+                           Foreground="{DynamicResource Brush.Text.Muted}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,0"/>
+                <TextBlock Grid.Column="1"
+                           Text="{Binding DefaultFolderText}"
+                           ToolTip="{Binding DefaultFolder}"
+                           FontSize="13"
+                           Foreground="{DynamicResource Brush.Text.Secondary}"
+                           TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center"/>
+                <Button Grid.Column="2"
+                        Content="Clear"
+                        Style="{StaticResource LinkButtonStyle}"
+                        Command="{Binding ClearDefaultFolderCommand}"
+                        Visibility="{Binding HasDefaultFolder, Converter={StaticResource BoolToVisibility}}"
+                        VerticalAlignment="Center"
+                        Margin="8,0,4,0"/>
+                <Button Grid.Column="3"
+                        Content="Choose..."
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Command="{Binding ChooseDefaultFolderCommand}"
+                        Padding="14,6"
+                        FontSize="13"
+                        Margin="8,0,0,0"/>
+            </Grid>
+        </Border>
+
+        <TextBlock Text="With a default folder, quick scan starts straight away. Without one, it asks which folder to scan each time."
+                   FontSize="12"
+                   Foreground="{DynamicResource Brush.Text.Faint}"
+                   TextWrapping="Wrap"
+                   Margin="2,8,0,0"/>
+    </StackPanel>
+</UserControl>
