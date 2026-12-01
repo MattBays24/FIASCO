@@ -110,6 +110,16 @@ public sealed class ProtectedLocations
 
     public bool IsProtected(string path) => IsProtected(path, out _);
 
+    /// <summary>
+    /// True when the folder itself is protected or sits inside a protected folder.
+    /// <see cref="IsProtected(string, out string)"/> only looks at a path's parents,
+    /// so a folder such as D:\Program Files needs this check instead.
+    /// </summary>
+    public bool IsProtectedFolder(string folderPath, out string reason) =>
+        IsProtected(Normalise(folderPath) + "\\_", out reason);
+
+    public bool IsProtectedFolder(string folderPath) => IsProtectedFolder(folderPath, out _);
+
     private static ProtectedLocations FromEnvironment()
     {
         string profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);

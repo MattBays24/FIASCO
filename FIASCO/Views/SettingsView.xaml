@@ -92,6 +92,196 @@
                            Margin="2,4,2,2"/>
             </StackPanel>
         </DataTemplate>
+
+        <!-- A small grey heading inside the custom theme editor -->
+        <Style x:Key="EditorLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+        </Style>
+        <Style x:Key="EditorHintStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,2,0,10"/>
+        </Style>
+
+        <!-- A row of colour swatches (DataContext of each: SwatchViewModel) -->
+        <ItemsPanelTemplate x:Key="SwatchPanel">
+            <WrapPanel/>
+        </ItemsPanelTemplate>
+
+        <!--
+            The custom theme editor (DataContext: CustomThemeEditorViewModel). Every change
+            applies straight away, so there's no Save button.
+        -->
+        <DataTemplate x:Key="CustomThemeEditor">
+            <Border Background="{DynamicResource Brush.Inner}"
+                    BorderBrush="{DynamicResource Brush.Accent.SoftBorder}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20,18"
+                    Margin="0,0,0,0"
+                    anim:Animate.FadeIn="True">
+                <StackPanel>
+                    <Grid Margin="0,0,0,16">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Edit your theme"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Brush.Text}"/>
+                            <TextBlock Text="Pick two colours and Fiasco works out the rest, in all three modes. Changes save as you go."
+                                       Style="{StaticResource EditorHintStyle}"
+                                       Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                            <Button Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding DeleteCommand}"
+                                    Foreground="{DynamicResource Brush.Danger.Text}"
+                                    Padding="12,6"
+                                    FontSize="12"
+                                    Margin="0,0,8,0"
+                                    ToolTip="Delete this theme and go back to Meadow">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="11"
+                                               VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                    <TextBlock Text="Delete theme"/>
+                                </StackPanel>
+                            </Button>
+                            <!-- Done lives on the Settings page's view model, a level up -->
+                            <Button Style="{StaticResource ScanButtonStyle}"
+                                    Command="{Binding DataContext.CloseEditorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    Content="Done"
+                                    Padding="18,6"
+                                    FontSize="12"
+                                    ToolTip="Close the editor. Your changes are already saved"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Name -->
+                    <TextBlock Text="Name" Style="{StaticResource EditorLabelStyle}" Margin="0,0,0,6"/>
+                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                             MaxLength="40"
+                             Width="280"
+                             HorizontalAlignment="Left"
+                             Margin="0,0,0,18"/>
+
+                    <!-- Accent -->
+                    <TextBlock Text="Accent colour" Style="{StaticResource EditorLabelStyle}"/>
+                    <TextBlock Text="Buttons, ticks, links and highlights." Style="{StaticResource EditorHintStyle}"/>
+                    <WrapPanel Margin="-4,0,0,0">
+                        <ItemsControl ItemsSource="{Binding AccentSwatches}" ItemsPanel="{StaticResource SwatchPanel}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource SwatchButtonStyle}"
+                                            Command="{Binding DataContext.PickAccentCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBox Text="{Binding AccentHex, UpdateSourceTrigger=PropertyChanged}"
+                                 Width="104"
+                                 Padding="10,6"
+                                 MaxLength="7"
+                                 FontFamily="Consolas"
+                                 VerticalAlignment="Center"
+                                 Margin="10,0,0,0"
+                                 ToolTip="Any colour code, such as #3A8FD9"/>
+                    </WrapPanel>
+                    <TextBlock Text="That isn't a colour code yet. Try something like #3A8FD9."
+                               FontSize="12"
+                               Foreground="{DynamicResource Brush.Warning}"
+                               Margin="0,6,0,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsAccentValid}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <!-- Background tint -->
+                    <TextBlock Text="Background tint" Style="{StaticResource EditorLabelStyle}" Margin="0,18,0,0"/>
+                    <TextBlock Text="The hint of colour in every background. How light or dark they are comes from the mode below. Leave the code empty to match the accent."
+                               Style="{StaticResource EditorHintStyle}"/>
+                    <WrapPanel Margin="-4,0,0,0">
+                        <ItemsControl ItemsSource="{Binding BackgroundSwatches}" ItemsPanel="{StaticResource SwatchPanel}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource SwatchButtonStyle}"
+                                            Command="{Binding DataContext.PickBackgroundCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBox Text="{Binding BackgroundHex, UpdateSourceTrigger=PropertyChanged}"
+                                 Width="104"
+                                 Padding="10,6"
+                                 MaxLength="7"
+                                 FontFamily="Consolas"
+                                 VerticalAlignment="Center"
+                                 Margin="10,0,0,0"
+                                 ToolTip="Any colour code, or empty to match the accent"/>
+                    </WrapPanel>
+                    <TextBlock Text="That isn't a colour code yet. Try something like #5A6A90, or leave it empty."
+                               FontSize="12"
+                               Foreground="{DynamicResource Brush.Warning}"
+                               Margin="0,6,0,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsBackgroundValid}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <!-- Theme code, to share -->
+                    <TextBlock Text="Theme code" Style="{StaticResource EditorLabelStyle}" Margin="0,18,0,0"/>
+                    <TextBlock Text="Send this to someone and they can add your theme with Import code. It holds the name and colours, nothing else."
+                               Style="{StaticResource EditorHintStyle}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Text="{Binding Code, Mode=OneWay}"
+                                 IsReadOnly="True"
+                                 FontFamily="Consolas"
+                                 Padding="10,6"/>
+                        <Button Grid.Column="1"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Command="{Binding CopyCodeCommand}"
+                                Padding="12,6"
+                                FontSize="12"
+                                Margin="10,0,0,0"
+                                ToolTip="Copy the code to the clipboard">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" FontSize="11"
+                                           VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                <TextBlock Text="Copy code"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Grid.Column="2"
+                                   Text="Copied"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.Accent.Text}"
+                                   VerticalAlignment="Center"
+                                   Margin="10,0,0,0"
+                                   Visibility="{Binding CodeCopied, Converter={StaticResource BoolToVisibility}}"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -123,7 +313,7 @@
                                        FontSize="17"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource Brush.Text}"/>
-                            <TextBlock Text="Pick a colour scheme, then how light or dark you want it. Every scheme works in every mode. Changes apply straight away and are remembered."
+                            <TextBlock Text="Pick a colour scheme, or create your own, then how light or dark you want it. Every scheme works in every mode. Changes apply straight away and are remembered."
                                        FontSize="12"
                                        Foreground="{DynamicResource Brush.Text.Muted}"
                                        TextWrapping="Wrap"
@@ -131,11 +321,107 @@
                         </StackPanel>
                     </Grid>
 
-                    <TextBlock Text="COLOUR SCHEME"
-                               FontSize="10"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource Brush.Text.Faint}"
-                               Margin="2,0,0,10"/>
+                    <Grid Margin="2,0,0,10">
+                        <TextBlock Text="COLOUR SCHEME"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.Text.Faint}"
+                                   VerticalAlignment="Bottom"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding EditCustomThemeCommand}"
+                                    Visibility="{Binding CanEditCurrent, Converter={StaticResource BoolToVisibility}}"
+                                    Padding="12,6"
+                                    FontSize="12"
+                                    Margin="0,0,8,0"
+                                    ToolTip="Change the colours or name of the theme in use, or copy its code">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="11"
+                                               VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                    <TextBlock Text="Edit theme"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding ShowImportCommand}"
+                                    Padding="12,6"
+                                    FontSize="12"
+                                    Margin="0,0,8,0"
+                                    ToolTip="Add a theme someone shared with you as a code">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="11"
+                                               VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                    <TextBlock Text="Import code"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding NewCustomThemeCommand}"
+                                    Padding="12,6"
+                                    FontSize="12"
+                                    ToolTip="Make your own colour scheme, starting from the one in use">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="11"
+                                               VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                    <TextBlock Text="Create your own"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Paste a theme code: only there after Import code -->
+                    <Border Background="{DynamicResource Brush.Inner}"
+                            BorderBrush="{DynamicResource Brush.Border.Subtle}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="18,14"
+                            Margin="0,0,0,14"
+                            Visibility="{Binding IsImportOpen, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel>
+                            <TextBlock Text="Import a theme" Style="{StaticResource EditorLabelStyle}"/>
+                            <TextBlock Text="Paste a theme code someone shared with you. It's added as a new card and switched on."
+                                       Style="{StaticResource EditorHintStyle}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Text="{Binding ImportCode, UpdateSourceTrigger=PropertyChanged}"
+                                         FontFamily="Consolas"
+                                         Padding="10,6"
+                                         ToolTip="A code that starts with FIASCO-"/>
+                                <Button Grid.Column="1"
+                                        Style="{StaticResource ScanButtonStyle}"
+                                        Command="{Binding ImportThemeCommand}"
+                                        Content="Add theme"
+                                        Padding="16,7"
+                                        FontSize="12"
+                                        IsDefault="False"
+                                        Margin="10,0,0,0"/>
+                                <Button Grid.Column="2"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Command="{Binding CancelImportCommand}"
+                                        Content="Cancel"
+                                        Padding="14,6"
+                                        FontSize="12"
+                                        Margin="8,0,0,0"/>
+                            </Grid>
+                            <TextBlock Text="{Binding ImportError}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource Brush.Warning}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,6,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ImportError}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
 
                     <ItemsControl ItemsSource="{Binding Schemes}" Margin="0,0,-12,0">
                         <ItemsControl.ItemsPanel>
@@ -154,6 +440,23 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+
+                    <!-- The custom theme editor: only there after Create your own or Edit theme, until Done -->
+
+                    <!-- Collapsed while Editor is null: a ContentControl with a template still draws it for null content -->
+                    <ContentControl Content="{Binding Editor}"
+                                    ContentTemplate="{StaticResource CustomThemeEditor}"
+                                    Focusable="False">
+                        <ContentControl.Style>
+                            <Style TargetType="ContentControl">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Editor}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ContentControl.Style>
+                    </ContentControl>
 
                     <TextBlock Text="MODE"
                                FontSize="10"
@@ -175,6 +478,61 @@
                                         Content="{Binding}"
                                         ContentTemplate="{StaticResource ThemeCardContent}"
                                         Margin="0,0,12,12"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="FONT"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource Brush.Text.Faint}"
+                               Margin="2,22,0,10"/>
+
+                    <!-- Font cards (DataContext: FontChoiceViewModel), each written in its own font -->
+                    <ItemsControl ItemsSource="{Binding Fonts}" Margin="0,0,-12,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="4"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource ThemeCardStyle}"
+                                        Command="{Binding DataContext.SelectFontCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}"
+                                        Margin="0,0,12,12">
+                                    <StackPanel>
+                                        <Grid>
+                                            <TextBlock Text="Aa"
+                                                       FontFamily="{Binding Family}"
+                                                       FontSize="28"
+                                                       Foreground="{DynamicResource Brush.Text}"/>
+                                            <Border Background="{DynamicResource Brush.Accent.Soft}"
+                                                    CornerRadius="9"
+                                                    Padding="8,2"
+                                                    HorizontalAlignment="Right"
+                                                    VerticalAlignment="Top"
+                                                    Visibility="{Binding IsSelected, Converter={StaticResource BoolToVisibility}}">
+                                                <TextBlock Text="In use"
+                                                           FontSize="11"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource Brush.Accent.Text}"/>
+                                            </Border>
+                                        </Grid>
+                                        <TextBlock Text="{Binding Name}"
+                                                   FontFamily="{Binding Family}"
+                                                   FontSize="14"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Brush.Text}"
+                                                   Margin="0,6,0,0"/>
+                                        <TextBlock Text="{Binding Description}"
+                                                   FontFamily="{Binding Family}"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource Brush.Text.Muted}"
+                                                   TextWrapping="Wrap"
+                                                   Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -209,6 +567,41 @@
 
                     <views:QuickScanEditor DataContext="{Binding QuickScan}"/>
                 </StackPanel>
+            </Border>
+
+            <!-- ===== Locker ===== -->
+            <Border Style="{StaticResource SectionCardStyle}"
+                    DataContext="{Binding Locker}"
+                    anim:Animate.FadeIn="True"
+                    anim:Animate.Delay="0:0:0.09">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource IconTileStyle}" Margin="0,0,14,0">
+                        <TextBlock Text="&#xE72E;" Style="{StaticResource IconGlyphStyle}"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock Text="Locker"
+                                   FontSize="17"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.Text}"/>
+                        <TextBlock Text="An unlocked locker locks itself after this long without you using Fiasco. It also locks when Windows locks and when Fiasco closes."
+                                   FontSize="12"
+                                   Foreground="{DynamicResource Brush.Text.Muted}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <ComboBox Grid.Column="2"
+                              Width="150"
+                              VerticalAlignment="Center"
+                              ItemsSource="{Binding AutoLockChoices}"
+                              SelectedItem="{Binding SelectedAutoLock}"
+                              DisplayMemberPath="Label"
+                              ToolTip="Lock after this long idle"/>
+                </Grid>
             </Border>
 
             <!-- ===== Placeholder for what comes next ===== -->

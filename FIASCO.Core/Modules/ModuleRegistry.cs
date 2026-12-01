@@ -1,6 +1,10 @@
 using FIASCO.Core.Hashing;
 using FIASCO.Core.Modules.Duplicates;
+using FIASCO.Core.Modules.EmptyFolders;
 using FIASCO.Core.Modules.Installers;
+using FIASCO.Core.Modules.LargeFiles;
+using FIASCO.Core.Modules.OldFiles;
+using FIASCO.Core.Modules.TempFiles;
 
 namespace FIASCO.Core.Modules;
 
@@ -76,33 +80,42 @@ public static class ModuleRegistry
             ".msi and other installer types are recognised from their name alone, and protected folders are never opened.",
             () => new InstallersModule()),
 
-        ModuleDescriptor.Planned(
-            "large-files",
+        // Only uses the sizes from the folder listing.
+        new ModuleDescriptor(
+            LargeFilesModule.ModuleId,
             "Large files",
-            "Files above a size you choose, biggest first.",
+            "Files of 500 MB or more, biggest first. Lists them for you to decide; nothing is removed unless you untick it.",
             ModuleIntensity.VeryLow,
-            "Very low, because it only needs each file's size, which comes with the folder listing. No file is opened."),
+            "Very low, because it only needs each file's size, which comes with the folder listing. No file is opened.",
+            () => new LargeFilesModule()),
 
-        ModuleDescriptor.Planned(
-            "temp-files",
+        // Only uses names and locations from the folder listing.
+        new ModuleDescriptor(
+            TempFilesModule.ModuleId,
             "Temp and junk",
-            "Temporary files, Office lock files and Thumbs.db.",
+            "Old temporary files, Office lock files, Thumbs.db and crash dumps. Logs, backups and unfinished downloads are listed but kept.",
             ModuleIntensity.VeryLow,
-            "Very low, because it goes by file names and where they are. No file is opened."),
+            "Very low, because it goes by file names and where they are. No file is opened.",
+            () => new TempFilesModule()),
 
-        ModuleDescriptor.Planned(
-            "empty-folders",
+        // Uses the folder listing, then looks again at the few folders that seem empty.
+        new ModuleDescriptor(
+            EmptyFoldersModule.ModuleId,
             "Empty folders",
-            "Folders with nothing left in them.",
+            "Folders with no files left in them, even several levels deep. Nothing is removed unless you untick it.",
             ModuleIntensity.VeryLow,
-            "Very low, because it only checks which folders the listing shows as empty. No file is opened."),
+            "Very low, because it works out which folders are empty from the folder listing, then looks again " +
+            "only at those folders to be sure before listing them. No file is opened.",
+            () => new EmptyFoldersModule()),
 
-        ModuleDescriptor.Planned(
-            "old-files",
+        // Only uses the last-changed dates from the folder listing.
+        new ModuleDescriptor(
+            OldFilesModule.ModuleId,
             "Old files",
-            "Files that haven't changed in months.",
+            "Files of 1 MB or more that haven't changed in 12 months, oldest first. Nothing is removed unless you untick it.",
             ModuleIntensity.VeryLow,
-            "Very low, because it only compares each file's last-changed date, which comes with the folder listing."),
+            "Very low, because it only compares each file's last-changed date, which comes with the folder listing. No file is opened.",
+            () => new OldFilesModule()),
     };
 
     public static IEnumerable<ModuleDescriptor> Available => All.Where(module => module.IsAvailable);

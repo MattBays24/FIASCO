@@ -297,18 +297,37 @@
 
                 <Button Style="{StaticResource CardButtonStyle}"
                         Margin="0,0,12,12"
+                        Command="{Binding ShowSpaceCommand}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource IconTileStyle}" Margin="0,0,14,0">
+                            <TextBlock Text="&#xEDA2;" Style="{StaticResource IconGlyphStyle}"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Space explorer" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}"/>
+                            <TextBlock Text="A map of what's filling your drive. The biggest blocks are the biggest folders."
+                                       FontSize="12" Foreground="{DynamicResource Brush.Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Button>
+
+                <Button Style="{StaticResource CardButtonStyle}"
+                        Margin="0,0,12,12"
                         Command="{Binding ShowBackupCommand}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border Style="{StaticResource IconTileStyle}" Background="{DynamicResource Brush.Warning.Soft}" Margin="0,0,14,0">
-                            <TextBlock Text="&#xE895;" Style="{StaticResource IconGlyphStyle}" Foreground="{DynamicResource Brush.Warning}"/>
+                        <Border Style="{StaticResource IconTileStyle}" Margin="0,0,14,0">
+                            <TextBlock Text="&#xE895;" Style="{StaticResource IconGlyphStyle}"/>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <TextBlock Text="Backup &amp; Sync" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}"/>
-                            <TextBlock Text="Back up and synchronise your important files. Coming soon."
+                            <TextBlock Text="Keep copies of your important files on another drive. Only new and changed files are copied."
                                        FontSize="12" Foreground="{DynamicResource Brush.Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                         </StackPanel>
                     </Grid>

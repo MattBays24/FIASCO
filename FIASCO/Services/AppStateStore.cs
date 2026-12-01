@@ -32,14 +32,58 @@ public sealed class AppState
     /// <summary>The colour mode picked in Settings: "Default", "Light" or "UltraDark" ("Standard" means Default).</summary>
     public string? Theme { get; set; }
 
-    /// <summary>The colour scheme picked in Settings, such as "Meadow" or "Sunset".</summary>
+    /// <summary>
+    /// The colour scheme picked in Settings: a built-in one such as "Meadow" or "Sunset",
+    /// or "Custom:" followed by the Id of one of <see cref="CustomThemes"/>.
+    /// </summary>
     public string? ColorScheme { get; set; }
+
+    /// <summary>Colour schemes the user made in Settings. Each works in every mode.</summary>
+    public List<CustomTheme> CustomThemes { get; set; } = new();
+
+    /// <summary>The text font picked in Settings, such as "Bahnschrift". Null means the default, Segoe UI.</summary>
+    public string? FontFamily { get; set; }
 
     /// <summary>The modules the home page's quick scan uses. Null until quick scan is set up.</summary>
     public List<string>? QuickScanModuleIds { get; set; }
 
     /// <summary>The folder quick scan always uses. Null means "ask each time".</summary>
     public string? QuickScanFolder { get; set; }
+
+    /// <summary>
+    /// The file lockers Fiasco knows about: their folders and names only.
+    /// Passwords, keys and recovery codes are never saved anywhere.
+    /// </summary>
+    public List<KnownLocker> Lockers { get; set; } = new();
+
+    /// <summary>Minutes without use before an unlocked locker locks itself: 1, 5, 15 or 30.</summary>
+    public int LockerAutoLockMinutes { get; set; } = 5;
+}
+
+/// <summary>
+/// A colour scheme the user made: just a name and two colours. Every other colour
+/// is worked out from these (see FIASCO.Core.Theming.ThemePalette).
+/// </summary>
+public sealed class CustomTheme
+{
+    /// <summary>Never changes, so renaming a theme doesn't lose track of it.</summary>
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+
+    public string Name { get; set; } = "My theme";
+
+    /// <summary>The accent colour as "#RRGGBB": buttons, ticks, highlights.</summary>
+    public string Accent { get; set; } = "#25B879";
+
+    /// <summary>The colour the backgrounds are tinted with, as "#RRGGBB". Null means "match the accent".</summary>
+    public string? Background { get; set; }
+}
+
+/// <summary>A locker on the Locker page's list. Nothing secret.</summary>
+public sealed class KnownLocker
+{
+    public string Path { get; set; } = "";
+
+    public string Name { get; set; } = "";
 }
 
 /// <summary>Loads and saves <see cref="AppState"/>. Swappable so view models can be tested without disk.</summary>

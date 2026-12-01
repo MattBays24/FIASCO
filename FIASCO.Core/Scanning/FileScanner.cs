@@ -21,7 +21,16 @@ public class FileScanner
 
     public bool SkipCloudOnlyFiles { get; init; } = true;
 
-    public IEnumerable<FileEntry> Walk(string root, CancellationToken ct = default)
+    /// <summary>Every file under the root. Folders are not included.</summary>
+    public IEnumerable<FileEntry> Walk(string root, CancellationToken ct = default) =>
+        WalkEntries(root, ct).Where(entry => !entry.IsDirectory);
+
+    /// <summary>
+    /// Every file and folder under the root (the root itself is not included).
+    /// A folder is returned when it is found, before any of its contents.
+    /// Folders that are symbolic links or junctions are skipped entirely.
+    /// </summary>
+    public IEnumerable<FileEntry> WalkEntries(string root, CancellationToken ct = default)
     {
         FailedDirectories = 0;
         SkippedCloudFiles = 0;
@@ -56,7 +65,10 @@ public class FileScanner
                     {
                         // Avoid following symbolic links and junctions.
                         if ((dir.Attributes & FileAttributes.ReparsePoint) == 0)
+                        {
                             directories.Push(dir);
+                            entry = FileEntry.FromDirectoryInfo(dir);
+                        }
                     }
                     else if (child is FileInfo file)
                     {

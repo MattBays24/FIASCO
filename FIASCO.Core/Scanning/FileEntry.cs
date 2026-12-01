@@ -21,4 +21,17 @@ public sealed record FileEntry(
         info.CreationTimeUtc,
         info.LastWriteTimeUtc,
         info.Attributes);
+
+    /// <summary>A folder found by the walk. Folders have no length of their own.</summary>
+    public static FileEntry FromDirectoryInfo(DirectoryInfo info) => new(
+        info.FullName,
+        info.Name,
+        "",
+        0,
+        info.CreationTimeUtc,
+        info.LastWriteTimeUtc,
+        info.Attributes);
+
+    /// <summary>True for a folder (see <see cref="FromDirectoryInfo"/>), false for a file.</summary>
+    public bool IsDirectory => (Attributes & FileAttributes.Directory) != 0;
 }

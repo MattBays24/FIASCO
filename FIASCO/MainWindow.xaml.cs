@@ -41,11 +41,34 @@ public partial class MainWindow : Window
     {
         Dispatcher.BeginInvoke(() =>
         {
-            if (dialog.IsDestructive)
+            if (dialog.HasOptions)
+            {
+                // A choice question: focus the safe default answer (the green button).
+                if (FindDefaultOption(DialogOptionsList) is { } button)
+                    button.Focus();
+                else
+                    DialogLayer.Focus();
+            }
+            else if (dialog.IsDestructive)
                 DialogLayer.Focus();
             else
                 DialogConfirmButton.Focus();
         }, System.Windows.Threading.DispatcherPriority.Input);
+    }
+
+    /// <summary>The visible button tagged "Default" in a choice question's answers.</summary>
+    private static System.Windows.Controls.Button? FindDefaultOption(DependencyObject parent)
+    {
+        int count = System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent);
+        for (int i = 0; i < count; i++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+            if (child is System.Windows.Controls.Button { Tag: "Default", IsVisible: true } button)
+                return button;
+            if (FindDefaultOption(child) is { } found)
+                return found;
+        }
+        return null;
     }
 
     // ---- Top bar buttons ---------------------------------------------------

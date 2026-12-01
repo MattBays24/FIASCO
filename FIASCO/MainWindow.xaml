@@ -11,6 +11,7 @@
         MinHeight="620"
         MinWidth="960"
         WindowStartupLocation="CenterScreen"
+        FontFamily="{DynamicResource Font.Body}"
         Background="{DynamicResource Brush.Window}">
 
     <!--
@@ -101,8 +102,46 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
+                    <StackPanel Grid.Row="3">
+
+                    <!-- While a backup is checked or copied: its progress, from any page. Click to open it. -->
+                    <Button Style="{StaticResource PlainButtonStyle}"
+                            Command="{Binding ShowBackupCommand}"
+                            Visibility="{Binding Backup.IsBusy, Converter={StaticResource BoolToVisibility}}"
+                            Margin="0,10,0,0"
+                            anim:Animate.FadeIn="True">
+                        <Border Background="{DynamicResource Brush.RowHover}"
+                                BorderBrush="{DynamicResource Brush.Accent.SoftBorder}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="14,12">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <TextBlock Text="&#xE895;"
+                                               FontFamily="Segoe MDL2 Assets"
+                                               FontSize="13"
+                                               Foreground="{DynamicResource Brush.Accent.Text}"
+                                               VerticalAlignment="Center"
+                                               RenderTransformOrigin="0.5,0.5"
+                                               anim:Animate.Spin="True"
+                                               Margin="0,0,10,0"/>
+                                    <TextBlock Text="Backup in progress"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Brush.Text}"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <ProgressBar Height="4"
+                                             Minimum="0"
+                                             Maximum="100"
+                                             Value="{Binding Backup.ProgressValue}"
+                                             IsIndeterminate="{Binding Backup.IsProgressIndeterminate}"/>
+                            </StackPanel>
+                        </Border>
+                    </Button>
+
                     <!-- While a scan runs: its progress, from any page. Click to open it. -->
-                    <Button Grid.Row="3"
+                    <Button Margin="0,10,0,0"
                             Style="{StaticResource PlainButtonStyle}"
                             Command="{Binding ShowScanCommand}"
                             Visibility="{Binding Scan.IsScanning, Converter={StaticResource BoolToVisibility}}"
@@ -136,6 +175,7 @@
                             </StackPanel>
                         </Border>
                     </Button>
+                    </StackPanel>
                 </Grid>
             </Border>
 
@@ -189,37 +229,22 @@
                     </Grid>
                 </Grid>
 
+                <!-- Space explorer -->
+                <Grid Visibility="{Binding IsSpacePage, Converter={StaticResource BoolToVisibility}}"
+                      anim:Animate.FadeIn="True">
+                    <views:SpaceExplorerView DataContext="{Binding Space}"/>
+                </Grid>
+
                 <!-- Backup & Sync -->
                 <Grid Visibility="{Binding IsBackupPage, Converter={StaticResource BoolToVisibility}}"
                       anim:Animate.FadeIn="True">
-                    <StackPanel>
-                        <TextBlock Text="Backup &amp; Sync"
-                                   FontSize="30"
-                                   FontWeight="Bold"
-                                   Foreground="{DynamicResource Brush.Text}"/>
-                        <TextBlock Text="Back up and synchronise your files."
-                                   FontSize="14"
-                                   Foreground="{DynamicResource Brush.Text.Muted}"
-                                   Margin="0,8,0,24"/>
+                    <views:BackupView DataContext="{Binding Backup}"/>
+                </Grid>
 
-                        <Border Style="{StaticResource SectionCardStyle}" Padding="36">
-                            <StackPanel HorizontalAlignment="Center">
-                                <Border Style="{StaticResource IconTileStyle}" Width="64" Height="64" CornerRadius="32"
-                                        Background="{DynamicResource Brush.Warning.Soft}" HorizontalAlignment="Center" Margin="0,0,0,16">
-                                    <TextBlock Text="&#xE895;" Style="{StaticResource IconGlyphStyle}" Foreground="{DynamicResource Brush.Warning}" FontSize="26"/>
-                                </Border>
-                                <TextBlock Text="Coming soon"
-                                           FontSize="20"
-                                           FontWeight="SemiBold"
-                                           Foreground="{DynamicResource Brush.Text}"
-                                           HorizontalAlignment="Center"/>
-                                <TextBlock Text="Backup and synchronisation will be built here."
-                                           Foreground="{DynamicResource Brush.Text.Muted}"
-                                           HorizontalAlignment="Center"
-                                           Margin="0,6,0,0"/>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
+                <!-- Locker -->
+                <Grid Visibility="{Binding IsLockerPage, Converter={StaticResource BoolToVisibility}}"
+                      anim:Animate.FadeIn="True">
+                    <views:LockerView DataContext="{Binding Locker}"/>
                 </Grid>
 
                 <!-- Settings -->
@@ -290,6 +315,126 @@
                                 </StackPanel>
                             </Button>
                         </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!--
+                ===== A locker's recovery code: shown once =====
+                Drawn over the whole window so it can't be missed. It only closes once
+                "I've saved my recovery code" is ticked; there's no Escape.
+            -->
+            <Grid Grid.RowSpan="2"
+                  Grid.ColumnSpan="2"
+                  Panel.ZIndex="2"
+                  DataContext="{Binding Locker.RecoveryDialog}"
+                  Visibility="{Binding IsOpen, Converter={StaticResource BoolToVisibility}}"
+                  anim:Animate.FadeIn="True"
+                  anim:Animate.Offset="0">
+
+                <Border Background="{DynamicResource Brush.Window}" Opacity="0.85"/>
+
+                <Border Width="520"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Background="{DynamicResource Brush.Panel}"
+                        BorderBrush="{DynamicResource Brush.Border}"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        Padding="28">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource IconTileStyle}" Margin="0,0,14,0">
+                                <TextBlock Text="&#xE8D7;" Style="{StaticResource IconGlyphStyle}"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Title}"
+                                           FontSize="19"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Brush.Text}"/>
+                                <TextBlock Text="This is shown only once."
+                                           FontSize="12"
+                                           Foreground="{DynamicResource Brush.Text.Muted}"
+                                           Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- The code, selectable, with a Copy button -->
+                        <Border Background="{DynamicResource Brush.Inner}"
+                                BorderBrush="{DynamicResource Brush.Border.Subtle}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="16,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Text="{Binding Code, Mode=OneWay}"
+                                         IsReadOnly="True"
+                                         FontFamily="Consolas"
+                                         FontSize="17"
+                                         FontWeight="SemiBold"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         Padding="0"
+                                         TextWrapping="Wrap"
+                                         VerticalAlignment="Center"/>
+                                <Button Grid.Column="1"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Command="{Binding CopyCommand}"
+                                        Padding="14,7"
+                                        FontSize="13"
+                                        VerticalAlignment="Center"
+                                        Margin="12,0,0,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                                   VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding CopyText}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <!-- The warning -->
+                        <Border Background="{DynamicResource Brush.Warning.Soft}"
+                                CornerRadius="10"
+                                Padding="14,12"
+                                Margin="0,16,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE7BA;"
+                                           FontFamily="Segoe MDL2 Assets"
+                                           FontSize="15"
+                                           Foreground="{DynamicResource Brush.Warning}"
+                                           VerticalAlignment="Top"
+                                           Margin="0,1,12,0"/>
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding Warning}"
+                                           FontSize="13"
+                                           LineHeight="19"
+                                           Foreground="{DynamicResource Brush.Text}"
+                                           TextWrapping="Wrap"/>
+                            </Grid>
+                        </Border>
+
+                        <CheckBox IsChecked="{Binding HasSaved}"
+                                  Content="I've saved my recovery code"
+                                  Margin="2,20,0,0"/>
+
+                        <Button Content="Done"
+                                HorizontalAlignment="Right"
+                                Style="{StaticResource ScanButtonStyle}"
+                                Command="{Binding CloseCommand}"
+                                Padding="26,10"
+                                Margin="0,20,0,0"/>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -382,8 +527,49 @@
                             </StackPanel>
                         </Grid>
 
+                        <!-- A choice question: one button per answer, in the order given (DialogViewModel.Options) -->
+                        <ItemsControl x:Name="DialogOptionsList"
+                                      ItemsSource="{Binding Options}"
+                                      Visibility="{Binding HasOptions, Converter={StaticResource BoolToVisibility}}"
+                                      HorizontalAlignment="Right"
+                                      Focusable="False"
+                                      Margin="0,16,0,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel HorizontalAlignment="Right"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <!-- Three looks; only one shows: outlined, green (the safe default), or red -->
+                                    <Grid Margin="10,8,0,0">
+                                        <Button Content="{Binding Text}"
+                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                Command="{Binding DataContext.ChooseCommand, ElementName=DialogLayer}"
+                                                CommandParameter="{Binding}"
+                                                Visibility="{Binding IsPlain, Converter={StaticResource BoolToVisibility}}"
+                                                Padding="16,9"/>
+                                        <Button Content="{Binding Text}"
+                                                Tag="Default"
+                                                Style="{StaticResource ScanButtonStyle}"
+                                                Command="{Binding DataContext.ChooseCommand, ElementName=DialogLayer}"
+                                                CommandParameter="{Binding}"
+                                                Visibility="{Binding IsDefault, Converter={StaticResource BoolToVisibility}}"
+                                                Padding="18,9"/>
+                                        <Button Content="{Binding Text}"
+                                                Style="{StaticResource PermanentDeleteButtonStyle}"
+                                                Command="{Binding DataContext.ChooseCommand, ElementName=DialogLayer}"
+                                                CommandParameter="{Binding}"
+                                                Visibility="{Binding IsDestructive, Converter={StaticResource BoolToVisibility}}"
+                                                Padding="16,9"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Right"
+                                    Visibility="{Binding HasNoOptions, Converter={StaticResource BoolToVisibility}}"
                                     Margin="0,24,0,0">
                             <Button Content="{Binding CancelText}"
                                     Style="{StaticResource SecondaryButtonStyle}"

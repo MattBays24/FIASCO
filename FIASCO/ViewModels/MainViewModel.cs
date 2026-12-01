@@ -9,7 +9,9 @@ public enum AppPage
 {
     Dashboard,
     Scan,
+    Space,
     Backup,
+    Locker,
     Settings
 }
 
@@ -28,14 +30,27 @@ public partial class MainViewModel : ObservableObject
 
         Scan = new ScanViewModel(dialogs, store, state);
         QuickScan = new QuickScanViewModel(store, state, dialogs, Scan, showScanPage: () => CurrentPage = AppPage.Scan);
-        Settings = new SettingsViewModel(store, state, QuickScan);
+        Locker = new LockerViewModel(dialogs, store, state);
+        Settings = new SettingsViewModel(store, state, QuickScan) { Locker = Locker };
+        Backup = new BackupViewModel(dialogs);
+        Space = new SpaceExplorerViewModel(dialogs,
+            findDuplicates: FindDuplicatesIn,
+            cleanUp: CleanUpIn,
+            isScanBusy: () => Scan.IsBusy);
+        Scan.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(ScanViewModel.IsBusy))
+                Space.NotifyScanBusyChanged();
+        };
         UserFirstName = UserNameProvider.GetFirstName();
 
         NavItems = new ObservableCollection<NavItemViewModel>
         {
             new(AppPage.Dashboard, "Home", ""),          // Home
             new(AppPage.Scan, "Scan", ""),               // Search
-            new(AppPage.Backup, "Backup & Sync", "", "Soon"), // Sync
+            new(AppPage.Space, "Space explorer", ""),  // Hard drive
+            new(AppPage.Backup, "Backup & Sync", ""),    // Sync
+            new(AppPage.Locker, "Locker", ""),     // Lock
             new(AppPage.Settings, "Settings", ""),       // Settings
         };
 
@@ -49,13 +64,24 @@ public partial class MainViewModel : ObservableObject
 
     public SettingsViewModel Settings { get; }
 
+    /// <summary>The Locker page: folders of encrypted files that only a password opens.</summary>
+    public LockerViewModel Locker { get; }
+
+    /// <summary>The Backup &amp; Sync page: backup jobs, their preview and copying. Jobs are saved in backup-jobs.json.</summary>
+    public BackupViewModel Backup { get; }
+
+    /// <summary>The Space explorer page: a map of what's using disk space, with links into Scan.</summary>
+    public SpaceExplorerViewModel Space { get; }
+
     /// <summary>The sidebar entries, top to bottom.</summary>
     public ObservableCollection<NavItemViewModel> NavItems { get; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsDashboardPage))]
     [NotifyPropertyChangedFor(nameof(IsScanPage))]
+    [NotifyPropertyChangedFor(nameof(IsSpacePage))]
     [NotifyPropertyChangedFor(nameof(IsBackupPage))]
+    [NotifyPropertyChangedFor(nameof(IsLockerPage))]
     [NotifyPropertyChangedFor(nameof(IsSettingsPage))]
     [NotifyPropertyChangedFor(nameof(CurrentPageTitle))]
     private AppPage _currentPage = AppPage.Dashboard;
@@ -64,7 +90,11 @@ public partial class MainViewModel : ObservableObject
 
     public bool IsScanPage => CurrentPage == AppPage.Scan;
 
+    public bool IsSpacePage => CurrentPage == AppPage.Space;
+
     public bool IsBackupPage => CurrentPage == AppPage.Backup;
+
+    public bool IsLockerPage => CurrentPage == AppPage.Locker;
 
     public bool IsSettingsPage => CurrentPage == AppPage.Settings;
 
@@ -111,6 +141,29 @@ public partial class MainViewModel : ObservableObject
 
     [RelayCommand]
     private void ShowBackup() => CurrentPage = AppPage.Backup;
+
+    [RelayCommand]
+    private void ShowSpace() => CurrentPage = AppPage.Space;
+
+    /// <summary>Space explorer's "Duplicates" button: scans that folder for duplicates and shows the results.</summary>
+    private async void FindDuplicatesIn(string folder)
+    {
+        if (Scan.IsBusy)
+            return;
+
+        CurrentPage = AppPage.Scan;
+        await Scan.RunFocusedScanAsync(folder, new[] { FIASCO.Core.Modules.Duplicates.DuplicatesModule.ModuleId }, "From Space explorer");
+    }
+
+    /// <summary>Space explorer's "Clean up" button: the scan setup page with that folder already chosen.</summary>
+    private void CleanUpIn(string folder)
+    {
+        if (Scan.IsBusy)
+            return;
+
+        Scan.UseFolder(folder);
+        StartNewScan();
+    }
 
     [RelayCommand]
     private void ShowSettings() => CurrentPage = AppPage.Settings;
