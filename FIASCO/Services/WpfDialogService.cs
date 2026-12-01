@@ -32,12 +32,39 @@ public class WpfDialogService : IDialogService
         return dialog.ShowDialog(_owner) == true ? dialog.FolderName : null;
     }
 
+    public IReadOnlyList<string> PickFiles(string title)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = title,
+            Multiselect = true,
+            CheckFileExists = true
+        };
+
+        return dialog.ShowDialog(_owner) == true ? dialog.FileNames : Array.Empty<string>();
+    }
+
     public bool Confirm(string message, string title, DialogKind kind,
         string confirmText = "Yes", string cancelText = "No", bool destructive = false) =>
         Show(title, message, kind, confirmText, cancelText, destructive);
 
     public void ShowMessage(string message, string title, DialogKind kind) =>
         Show(title, message, kind, "OK", cancelText: null, destructive: false);
+
+    public int Choose(string message, string title, DialogKind kind, IReadOnlyList<string> options,
+        int defaultIndex, int destructiveIndex = -1)
+    {
+        if (options.Count == 0 || defaultIndex < 0 || defaultIndex >= options.Count)
+            throw new ArgumentOutOfRangeException(nameof(defaultIndex));
+
+        // The Windows message box can't label more than two answers, so if the in-app
+        // pop-up can't be used, take the safe default rather than guess.
+        if (_dialog.IsOpen || !_owner.IsLoaded)
+            return defaultIndex;
+
+        WaitFor(() => _dialog.OpenChoice(title, message, kind, options, defaultIndex, destructiveIndex));
+        return _dialog.ChosenIndex;
+    }
 
     /// <summary>
     /// Opens the in-app pop-up and waits for an answer, like MessageBox.Show does.
@@ -50,6 +77,13 @@ public class WpfDialogService : IDialogService
         if (_dialog.IsOpen || !_owner.IsLoaded)
             return ShowWindowsMessageBox(title, message, kind, cancelText != null);
 
+        WaitFor(() => _dialog.Open(title, message, kind, confirmText, cancelText, destructive));
+        return _dialog.Result;
+    }
+
+    /// <summary>Opens the pop-up with <paramref name="open"/> and runs the message loop until it closes.</summary>
+    private void WaitFor(Action open)
+    {
         var frame = new DispatcherFrame();
 
         void OnClosed(object? sender, EventArgs e) => frame.Continue = false;
@@ -59,7 +93,7 @@ public class WpfDialogService : IDialogService
 
         try
         {
-            _dialog.Open(title, message, kind, confirmText, cancelText, destructive);
+            open();
             Dispatcher.PushFrame(frame);
         }
         finally
@@ -67,8 +101,6 @@ public class WpfDialogService : IDialogService
             _dialog.Closed -= OnClosed;
             _owner.Closed -= OnClosed;
         }
-
-        return _dialog.Result;
     }
 
     private bool ShowWindowsMessageBox(string title, string message, DialogKind kind, bool askYesNo)

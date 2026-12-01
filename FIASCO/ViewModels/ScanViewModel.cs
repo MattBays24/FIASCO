@@ -29,8 +29,12 @@ public partial class ScanViewModel : ObservableObject
     /// <summary>The "every file in this group will be removed" warning shows once per scan.</summary>
     private bool _warnedAboutUntickedGroup;
 
-    /// <summary>True while a quick scan runs, so it doesn't overwrite the scan page's own choices.</summary>
-    private bool _isQuickScan;
+    /// <summary>
+    /// Set while a quick scan (or a scan started from another page, like Space explorer) runs:
+    /// the words shown before the folder on the results page. Such a scan doesn't overwrite
+    /// the scan page's own folder and ticked modules. Null for an ordinary scan.
+    /// </summary>
+    private string? _focusedScanLabel;
 
     /// <param name="state">
     /// The state already loaded by the window, so every page shares one copy and
@@ -294,6 +298,20 @@ public partial class ScanViewModel : ObservableObject
         ProgressValue = 0;
     }
 
+    /// <summary>
+    /// Chooses <paramref name="folder"/> as the folder to scan, as if picked with the folder
+    /// button. Used by Space explorer's "Clean up". Does nothing while busy.
+    /// </summary>
+    public void UseFolder(string folder)
+    {
+        if (IsBusy)
+            return;
+
+        SelectedFolder = folder;
+        StatusText = "Ready to scan.";
+        ProgressValue = 0;
+    }
+
     /// <summary>"Scan again" on the results page: back to the folder and module picker.</summary>
     [RelayCommand(CanExecute = nameof(IsNotBusy))]
     private void ScanAgain() => ReturnToSetup();
@@ -312,7 +330,16 @@ public partial class ScanViewModel : ObservableObject
     /// the results page as usual. The scan page's own folder and ticked modules are put back
     /// afterwards, so a quick scan never changes them.
     /// </summary>
-    public async Task RunQuickScanAsync(string folder, IReadOnlyCollection<string> moduleIds)
+    public Task RunQuickScanAsync(string folder, IReadOnlyCollection<string> moduleIds) =>
+        RunFocusedScanAsync(folder, moduleIds, "Quick scan");
+
+    /// <summary>
+    /// Scans <paramref name="folder"/> with just these modules, like a quick scan, with
+    /// <paramref name="label"/> shown before the folder on the results page. Used by the quick
+    /// scan button and by Space explorer's "Duplicates". The scan page's own folder and ticked
+    /// modules are put back afterwards.
+    /// </summary>
+    public async Task RunFocusedScanAsync(string folder, IReadOnlyCollection<string> moduleIds, string label)
     {
         if (IsBusy)
             return;
@@ -324,7 +351,7 @@ public partial class ScanViewModel : ObservableObject
             module.IsSelected = module.IsAvailable && moduleIds.Contains(module.Descriptor.Id);
 
         SelectedFolder = folder;
-        _isQuickScan = true;
+        _focusedScanLabel = label;
 
         try
         {
@@ -333,7 +360,7 @@ public partial class ScanViewModel : ObservableObject
         }
         finally
         {
-            _isQuickScan = false;
+            _focusedScanLabel = null;
 
             foreach (var module in Modules)
                 module.IsSelected = module.IsAvailable && previousModules.Contains(module.Descriptor.Id);
@@ -375,7 +402,7 @@ public partial class ScanViewModel : ObservableObject
             .ToList();
 
         // Remember the folder and modules for next time (a quick scan has its own).
-        if (!_isQuickScan)
+        if (_focusedScanLabel == null)
         {
             _state.LastFolder = SelectedFolder;
             _state.SelectedModuleIds = SelectedModules.Select(option => option.Descriptor.Id).ToList();
@@ -385,7 +412,7 @@ public partial class ScanViewModel : ObservableObject
         // Old results go, and the results page takes over straight away to show progress.
         ClearResults();
         _warnedAboutUntickedGroup = false;
-        ResultsSubtitle = (_isQuickScan ? "Quick scan  •  " : "")
+        ResultsSubtitle = (_focusedScanLabel != null ? $"{_focusedScanLabel}  •  " : "")
             + $"{SelectedFolder}  •  {string.Join(", ", SelectedModules.Select(option => option.Name))}";
         ScanStatsText = "";
         FilesCheckedText = "";
@@ -396,6 +423,9 @@ public partial class ScanViewModel : ObservableObject
         IsBusy = true;
         StatusText = "Listing files...";
         ProgressValue = 0;
+        // The total isn't known until the folder has been listed, so the bar sweeps
+        // from the start instead of sitting empty until the first update arrives.
+        IsProgressIndeterminate = true;
         var stopwatch = Stopwatch.StartNew();
 
         // Progress<T> is created on the UI thread, so its callback runs there too.

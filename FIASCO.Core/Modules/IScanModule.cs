@@ -24,6 +24,13 @@ public interface IScanModule
     /// <summary>Called once per file, on the walk's thread. Keep it fast.</summary>
     void OnFile(FileEntry file);
 
+    /// <summary>
+    /// Called once per folder under the scan folder (not the scan folder itself),
+    /// on the walk's thread, before any of that folder's contents. Most modules
+    /// only need files, so by default this does nothing.
+    /// </summary>
+    void OnDirectory(FileEntry folder) { }
+
     Task<ModuleResult> CompleteAsync(
         IProgress<ScanProgress>? progress,
         CancellationToken ct);

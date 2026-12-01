@@ -43,17 +43,32 @@ public sealed class ScanEngine
             var throttled = progress == null ? null : new ThrottledProgress(progress, ProgressInterval);
             var scanner = _scannerFactory();
             int filesScanned = 0;
+            int foldersScanned = 0;
 
-            foreach (var file in scanner.Walk(root, ct))
+            // Say straight away that listing has started, before the first file turns up.
+            throttled?.Report(new ScanProgress(ScanStage.ListingFiles, "Listing files...", 0, 0), force: true);
+
+            foreach (var entry in scanner.WalkEntries(root, ct))
             {
-                filesScanned++;
+                if (entry.IsDirectory)
+                {
+                    foldersScanned++;
 
-                foreach (var module in modules)
-                    module.OnFile(file);
+                    foreach (var module in modules)
+                        module.OnDirectory(entry);
+                }
+                else
+                {
+                    filesScanned++;
 
+                    foreach (var module in modules)
+                        module.OnFile(entry);
+                }
+
+                // Folders count too, so the status keeps moving through folders with few files.
                 throttled?.Report(new ScanProgress(
                     ScanStage.ListingFiles,
-                    $"Listing files: {filesScanned:N0} found",
+                    $"Listing files: {filesScanned:N0} found in {foldersScanned:N0} folders",
                     filesScanned,
                     0));
             }

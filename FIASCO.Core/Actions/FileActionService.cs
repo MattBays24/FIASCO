@@ -28,6 +28,12 @@ public class FileActionService
     /// <summary>Overridable so tests can run without a Recycle Bin.</summary>
     public Action<string, RemoveMode> RemoveFile { get; init; } = DefaultRemove;
 
+    /// <summary>
+    /// Removes an empty folder (items whose <see cref="Scanning.FileEntry.IsDirectory"/> is true).
+    /// Only ever called after the folder was checked to hold no files. Overridable for tests.
+    /// </summary>
+    public Action<string, RemoveMode> RemoveFolder { get; init; } = DefaultRemoveFolder;
+
     /// <summary>Checked before removing files from groups with SkipProtectedLocations.</summary>
     public ProtectedLocations ProtectedLocations { get; init; } = ProtectedLocations.Default;
 
@@ -90,6 +96,12 @@ public class FileActionService
 
                 try
                 {
+                    if (item.File.IsDirectory)
+                    {
+                        RemoveEmptyFolder(group, path, mode, result);
+                        continue;
+                    }
+
                     if (!File.Exists(path))
                     {
                         result.FailedCount++;
@@ -150,6 +162,61 @@ public class FileActionService
         return result;
     }
 
+    /// <summary>
+    /// Removes one folder found by the Empty folders module, after checking again
+    /// that it still holds no files and isn't protected. Frees no space.
+    /// </summary>
+    private void RemoveEmptyFolder(ResultGroup group, string path, RemoveMode mode, ActionResult result)
+    {
+        if (!Directory.Exists(path))
+        {
+            result.FailedCount++;
+            result.Errors.Add($"Folder no longer exists: {path}");
+            return;
+        }
+
+        if (group.SkipProtectedLocations && ProtectedLocations.IsProtectedFolder(path, out string reason))
+        {
+            result.SkippedCount++;
+            result.Errors.Add($"Not removed, protected folder: {path} ({reason})");
+            return;
+        }
+
+        // Something may have been saved into it since the scan.
+        if (!Scanning.FolderContents.IsEmpty(path))
+        {
+            result.SkippedCount++;
+            result.Errors.Add($"Not removed, the folder isn't empty any more: {path}");
+            return;
+        }
+
+        RemoveFolder(path, mode);
+
+        if (!Directory.Exists(path))
+        {
+            result.ProcessedCount++;
+            result.RemovedPaths.Add(path);
+        }
+        else
+        {
+            result.FailedCount++;
+            result.Errors.Add($"Folder still exists after removal: {path}");
+        }
+    }
+
+    private static void DefaultRemoveFolder(string path, RemoveMode mode)
+    {
+        if (mode == RemoveMode.Permanent)
+        {
+            // Recursive only to take the empty folders inside with it: it was just checked to hold no files.
+            Directory.Delete(path, recursive: true);
+        }
+        else
+        {
+            FileSystem.DeleteDirectory(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+        }
+    }
+
     private static void DefaultRemove(string path, RemoveMode mode)
     {
         if (mode == RemoveMode.Permanent)
@@ -158,8 +225,15 @@ public class FileActionService
         }
         else
         {
-            // Windows only. Kept behind RemoveFile so the rest of Core stays portable.
-            FileSystem.DeleteFile(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+            SendToRecycleBin(path);
         }
     }
+
+    /// <summary>
+    /// Moves one file to the Recycle Bin. Windows only. Callers check
+    /// <see cref="Safety.ProtectedLocations"/> first. Also used by the file locker
+    /// to offer moving originals away after they've been encrypted.
+    /// </summary>
+    public static void SendToRecycleBin(string path) =>
+        FileSystem.DeleteFile(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
 }

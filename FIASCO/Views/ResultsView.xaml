@@ -43,6 +43,7 @@
                     VerticalAlignment="Center"
                     Style="{StaticResource SecondaryButtonStyle}"
                     Command="{Binding ScanAgainCommand}"
+                    Visibility="{Binding IsNotBusy, Converter={StaticResource BoolToVisibility}}"
                     ToolTip="Back to the folder and module picker">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE72C;"
@@ -100,7 +101,7 @@
                                        Margin="0,0,140,0"/>
                             <Button Content="Cancel scan"
                                     HorizontalAlignment="Right"
-                                    Height="38"
+                                    Height="48"
                                     Style="{StaticResource SecondaryButtonStyle}"
                                     Command="{Binding ScanCancelCommand}"/>
                         </Grid>

@@ -25,7 +25,8 @@ public class ResultItemViewModel : ObservableObject
 
     public long Length => Item.File.Length;
 
-    public string SizeText => FileSizeFormatter.Format(Item.File.Length);
+    /// <summary>The file's size, or "Folder" for a folder (which has no size of its own).</summary>
+    public string SizeText => Item.File.IsDirectory ? "Folder" : FileSizeFormatter.Format(Item.File.Length);
 
     /// <summary>Why the module listed this file, e.g. "Newest  •  Version 1.90.2  •  Built with Inno Setup".</summary>
     public string? Note => Item.Note;

@@ -155,6 +155,99 @@ public static class Animate
         }
     }
 
+    // ---- GrowIn ------------------------------------------------------------
+
+    /// <summary>
+    /// Grows the element out from its left edge each time it appears, for bars that show an
+    /// amount (like a folder's share of the disk). Uses <see cref="DelayProperty"/> too.
+    /// Put it on a wrapper if the element's own RenderTransform is bound to something.
+    /// </summary>
+    public static readonly DependencyProperty GrowInProperty = DependencyProperty.RegisterAttached(
+        "GrowIn", typeof(bool), typeof(Animate), new PropertyMetadata(false, OnGrowInChanged));
+
+    public static bool GetGrowIn(DependencyObject element) => (bool)element.GetValue(GrowInProperty);
+
+    public static void SetGrowIn(DependencyObject element, bool value) => element.SetValue(GrowInProperty, value);
+
+    private static void OnGrowInChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not FrameworkElement element)
+            return;
+
+        element.Loaded -= OnGrowInLoaded;
+        element.IsVisibleChanged -= OnGrowInVisibleChanged;
+
+        if ((bool)e.NewValue)
+        {
+            element.Loaded += OnGrowInLoaded;
+            element.IsVisibleChanged += OnGrowInVisibleChanged;
+        }
+    }
+
+    private static void OnGrowInLoaded(object sender, RoutedEventArgs e) => PlayGrowIn((FrameworkElement)sender);
+
+    private static void OnGrowInVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if ((bool)e.NewValue)
+            PlayGrowIn((FrameworkElement)sender);
+    }
+
+    /// <summary>Runs the grow-from-the-left on any element. Can also be called from code.</summary>
+    public static void PlayGrowIn(FrameworkElement element)
+    {
+        if (!IsEnabled || !element.IsVisible)
+            return;
+
+        if (element.RenderTransform is not ScaleTransform grow)
+        {
+            grow = new ScaleTransform();
+            element.RenderTransform = grow;
+        }
+
+        element.RenderTransformOrigin = new Point(0, 0.5);
+        grow.BeginAnimation(ScaleTransform.ScaleXProperty,
+            new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(450))) { BeginTime = GetDelay(element), EasingFunction = EaseOut });
+    }
+
+    // ---- PulseOnChange -----------------------------------------------------
+
+    /// <summary>
+    /// Makes a TextBlock pulse gently each time its text changes, for live counters
+    /// (like files counted while measuring) so they feel alive without being distracting.
+    /// </summary>
+    public static readonly DependencyProperty PulseOnChangeProperty = DependencyProperty.RegisterAttached(
+        "PulseOnChange", typeof(bool), typeof(Animate), new PropertyMetadata(false, OnPulseChanged));
+
+    public static bool GetPulseOnChange(DependencyObject element) => (bool)element.GetValue(PulseOnChangeProperty);
+
+    public static void SetPulseOnChange(DependencyObject element, bool value) => element.SetValue(PulseOnChangeProperty, value);
+
+    private static void OnPulseChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not System.Windows.Controls.TextBlock text)
+            return;
+
+        var descriptor = System.ComponentModel.DependencyPropertyDescriptor.FromProperty(
+            System.Windows.Controls.TextBlock.TextProperty, typeof(System.Windows.Controls.TextBlock));
+
+        descriptor.RemoveValueChanged(text, OnPulseTextChanged);
+        if ((bool)e.NewValue)
+            descriptor.AddValueChanged(text, OnPulseTextChanged);
+    }
+
+    private static void OnPulseTextChanged(object? sender, EventArgs e)
+    {
+        if (sender is not FrameworkElement element || !IsEnabled || !element.IsVisible)
+            return;
+
+        // Only start a new pulse once the last one has mostly finished, so fast counters don't jitter.
+        if (element.Opacity < 0.95)
+            return;
+
+        element.BeginAnimation(UIElement.OpacityProperty,
+            new DoubleAnimation(0.55, 1, Fast) { EasingFunction = EaseOut });
+    }
+
     private static T Freeze<T>(T freezable) where T : Freezable
     {
         freezable.Freeze();

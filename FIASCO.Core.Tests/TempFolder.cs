@@ -3,9 +3,10 @@ namespace FIASCO.Core.Tests;
 /// <summary>A throwaway folder on disk for one test.</summary>
 internal sealed class TempFolder : IDisposable
 {
-    public TempFolder()
+    /// <param name="root">Where to make it. Defaults to the system temp folder.</param>
+    public TempFolder(string? root = null)
     {
-        Path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "fiasco-tests-" + Guid.NewGuid().ToString("N"));
+        Path = System.IO.Path.Combine(root ?? System.IO.Path.GetTempPath(), "fiasco-tests-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Path);
     }
 
